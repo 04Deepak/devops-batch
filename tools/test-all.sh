@@ -7,9 +7,9 @@ fails=0
 
 bash tools/test-check-handout.sh || fails=$((fails + 1))
 
-echo "--- checking handouts ---"
+echo "--- checking student-facing documents ---"
 shopt -s nullglob
-files=(days/*/*.md)
+files=(days/*/*.md app/*.md)
 if [ ${#files[@]} -eq 0 ]; then
   echo "no handouts yet"
 else
