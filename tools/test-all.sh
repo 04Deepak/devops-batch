@@ -23,6 +23,17 @@ else
   done
 fi
 
+if [ -d manifests ]; then
+  echo "--- kubernetes ---"
+  if bash tools/with-cluster.sh > /tmp/cluster-test.log 2>&1; then
+    echo "ok: manifests apply to a real cluster and the app serves /health"
+  else
+    echo "FAIL: cluster tests"
+    tail -10 /tmp/cluster-test.log
+    fails=$((fails + 1))
+  fi
+fi
+
 if [ -d .github/workflows ]; then
   echo "--- workflows ---"
   if bash tools/test-workflows.sh > /tmp/workflow-test.log 2>&1; then

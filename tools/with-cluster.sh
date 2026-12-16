@@ -26,6 +26,17 @@ if ! docker ps --format '{{.Names}}' | grep -q '^k3s$'; then
   done
 fi
 
+# The container may already be running from an earlier run, in which case
+# the kubeconfig still has to be fetched into this temp directory.
+if ! kubectl get nodes >/dev/null 2>&1; then
+  mkdir -p "$KUBEDIR"
+  for _ in $(seq 1 30); do
+    docker cp k3s:/etc/rancher/k3s/k3s.yaml "$KUBEDIR/config" >/dev/null 2>&1 \
+      && kubectl get nodes >/dev/null 2>&1 && break
+    sleep 2
+  done
+fi
+
 kubectl get nodes >/dev/null 2>&1 || { echo "FAIL: no cluster"; exit 1; }
 
 echo "--- importing the app image ---"
