@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Starts a throwaway k3s cluster in Docker, imports the app image into it,
+# and runs the manifest tests against it. No host installs: kubectl is the
+# only tool needed and the kubeconfig lives in a temp directory.
+set -u
+cd "$(dirname "$0")/.."
+KUBEDIR="${TMPDIR:-/tmp}/batch-kube"
+export KUBECONFIG="$KUBEDIR/config"
+
+if ! command -v kubectl >/dev/null 2>&1; then
+  echo "skip: kubectl not installed"
+  exit 0
+fi
+
+if ! docker ps --format '{{.Names}}' | grep -q '^k3s$'; then
+  echo "--- starting k3s ---"
+  mkdir -p "$KUBEDIR"
+  docker rm -f k3s >/dev/null 2>&1
+  docker run -d --name k3s --privileged --network host \
+    -e K3S_KUBECONFIG_MODE=644 rancher/k3s:v1.31.4-k3s1 \
+    server --disable traefik --disable metrics-server >/dev/null
+  for _ in $(seq 1 60); do
+    docker cp k3s:/etc/rancher/k3s/k3s.yaml "$KUBEDIR/config" >/dev/null 2>&1 \
+      && kubectl get nodes >/dev/null 2>&1 && break
+    sleep 2
+  done
+fi
+
+kubectl get nodes >/dev/null 2>&1 || { echo "FAIL: no cluster"; exit 1; }
+
+echo "--- importing the app image ---"
+docker build -q -t notes:test app/ >/dev/null
+docker save notes:test -o "$KUBEDIR/notes.tar"
+docker cp "$KUBEDIR/notes.tar" k3s:/tmp/notes.tar >/dev/null
+docker exec k3s ctr images import /tmp/notes.tar >/dev/null 2>&1
+
+IMAGE=docker.io/library/notes:test NS="${NS:-batch-test}" bash tools/test-manifests.sh

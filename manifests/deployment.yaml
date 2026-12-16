@@ -1,0 +1,45 @@
+# One Deployment, one Pod, two containers.
+#
+# The database lives in the same Pod as the application today, which is why
+# the application can reach it on localhost: containers in one Pod share a
+# network. This is a deliberate stepping stone, not good practice. On day 13
+# the database moves into its own Deployment with a Service in front of it,
+# which is how it should be.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notes
+  namespace: batch-student01
+  labels:
+    app: notes
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: notes
+  template:
+    metadata:
+      labels:
+        app: notes
+    spec:
+      containers:
+        - name: app
+          image: REPLACE_WITH_YOUR_IMAGE
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - name: DATABASE_URL
+              value: postgresql://notes:dev@localhost:5432/notes
+            - name: PORT
+              value: "8080"
+
+        - name: db
+          image: postgres:16
+          env:
+            - name: POSTGRES_USER
+              value: notes
+            - name: POSTGRES_PASSWORD
+              value: dev
+            - name: POSTGRES_DB
+              value: notes

@@ -1,0 +1,7 @@
+# Your own corner of the cluster. Everything else in this directory says
+# which namespace it belongs to, so the same files work whether you are on
+# your own kind cluster or sharing the instructor's.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: batch-student01
