@@ -585,6 +585,24 @@ Error from server (NotFound): configmaps "notes-config" not found
 Apply the ConfigMap before the Deployment that reads it.
 
 ```
+psycopg.OperationalError: connection failed: connection to server at "10.43.15.156", port 5432 failed: FATAL:  password authentication failed for user "notes"
+```
+You changed the password in the Secret **after** the database had already
+started. Postgres only reads `POSTGRES_PASSWORD` when it sets up an empty
+database; after that the old password is the real one, and changing the
+Secret changes only what the application sends.
+
+Since there is no volume today, deleting the database Pod gives you a fresh
+empty database with the new password, and loses your notes:
+
+```bash
+kubectl -n batch-student01 delete pod -l app=db
+```
+
+Worth remembering for when there **is** a volume: then this does not fix it,
+and you have to change the password inside the database itself.
+
+```
 curl: (6) Could not resolve host: student01.notes.local
 ```
 Day 4, card question 6. You have not added the line to `/etc/hosts`, or you

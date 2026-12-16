@@ -41,6 +41,12 @@ if [ -f "$tmp/secret.example.yaml" ]; then
     "$tmp/secret.example.yaml" > "$tmp/secret.yaml"
   rm -f "$tmp/secret.example.yaml"
 fi
+# Start from an empty namespace. A database Pod left over from an earlier run
+# still has the password from that run baked into its data directory, because
+# Postgres only reads POSTGRES_PASSWORD when it initialises an empty one.
+kubectl delete namespace "$NS" --wait=false >/dev/null 2>&1
+kubectl wait --for=delete "namespace/$NS" --timeout=150s >/dev/null 2>&1
+
 # The namespace has to exist before anything that lives in it.
 kubectl apply -f "$tmp/namespace.yaml" >/dev/null 2>&1
 if ! kubectl apply -f "$tmp" >/dev/null 2>&1; then
