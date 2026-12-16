@@ -23,6 +23,17 @@ else
   done
 fi
 
+if [ -d .github/workflows ]; then
+  echo "--- workflows ---"
+  if bash tools/test-workflows.sh > /tmp/workflow-test.log 2>&1; then
+    echo "ok: workflows lint and the CI commands pass for real"
+  else
+    echo "FAIL: workflow tests"
+    tail -8 /tmp/workflow-test.log
+    fails=$((fails + 1))
+  fi
+fi
+
 if [ -f app/compose.yaml ]; then
   echo "--- compose ---"
   if bash tools/test-compose.sh > /tmp/compose-test.log 2>&1; then

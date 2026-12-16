@@ -1,0 +1,53 @@
+# Runs the tests on every push and on every pull request. Nothing here is
+# clever: it is exactly what you would type by hand, written down so that a
+# machine types it instead, every time, before anyone reviews the change.
+#
+# This is the file students write, so the paths assume the application sits
+# at the root of the repository, which is where their notes-app has it. In
+# this materials repository the app lives under app/, so the CI commands are
+# exercised by tools/test-workflows.sh rather than by this file.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    name: Run the tests
+    runs-on: ubuntu-latest
+
+    # A throwaway database for the tests to talk to, started by Actions and
+    # thrown away when the job ends.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: notes_test
+        ports:
+          - 5432:5432
+        # The same readiness problem as day 9, solved the same way.
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 20
+
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Install Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install the dependencies
+        run: pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: Run the tests
+        run: python -m pytest -v
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/notes_test
