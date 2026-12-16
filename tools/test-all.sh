@@ -23,6 +23,8 @@ else
   done
 fi
 
+# The kubernetes stage starts a cluster, imports an image, applies the
+# manifests and installs the chart, so the whole suite takes a few minutes.
 if [ -d manifests ]; then
   echo "--- kubernetes ---"
   if bash tools/with-cluster.sh > /tmp/cluster-test.log 2>&1; then

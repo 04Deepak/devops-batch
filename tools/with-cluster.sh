@@ -45,4 +45,14 @@ docker save notes:test -o "$KUBEDIR/notes.tar"
 docker cp "$KUBEDIR/notes.tar" k3s:/tmp/notes.tar >/dev/null
 docker exec k3s ctr images import /tmp/notes.tar >/dev/null 2>&1
 
-IMAGE=docker.io/library/notes:test NS="${NS:-batch-test}" bash tools/test-manifests.sh
+# Helm reads the kubeconfig from a container, which cannot see the temp
+# directory, so keep a copy somewhere Docker shares.
+mkdir -p "$HOME/.batch-kube"
+cp "$KUBEDIR/config" "$HOME/.batch-kube/config"
+
+rc=0
+IMAGE=docker.io/library/notes:test NS="${NS:-batch-test}" bash tools/test-manifests.sh || rc=1
+if [ -d chart ]; then
+  bash tools/test-chart.sh || rc=1
+fi
+exit $rc

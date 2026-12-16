@@ -54,3 +54,14 @@ spec:
               port: 8080
             initialDelaySeconds: 2
             periodSeconds: 2
+
+          # requests are what the scheduler reserves: a node must have this
+          # much free or the Pod is not placed there. limits are the ceiling:
+          # go past the memory limit and the container is killed.
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi

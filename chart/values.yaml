@@ -1,0 +1,35 @@
+# Everything in this file can be changed at install time, with --set or with
+# your own values file. The templates in templates/ read from here.
+
+replicaCount: 1
+
+image:
+  repository: ghcr.io/YOUR-ORG/notes-app
+  tag: latest
+  pullPolicy: IfNotPresent
+
+# Settings that are not secret. These become the ConfigMap.
+config:
+  port: "8080"
+  postgresUser: notes
+  postgresDb: notes
+
+# The database password. Never commit a real one here: pass it at install
+# time with --set postgres.password=... or put it in a values file that is
+# in .gitignore.
+postgres:
+  password: change-me-before-you-install-this
+  image: postgres:16
+
+ingress:
+  enabled: true
+  className: nginx
+  host: student01.notes.local
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
