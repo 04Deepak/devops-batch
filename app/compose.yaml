@@ -1,0 +1,33 @@
+# The application and its database, together, from one command.
+# Nothing here is specific to one machine: the password comes from the
+# environment, and the app finds the database by its service name.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: notes
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: notes
+    volumes:
+      - notesdata:/var/lib/postgresql/data
+    # depends_on only waits for the container to START. This healthcheck is
+    # what lets the app wait until Postgres is actually ready to answer.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U notes"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      DATABASE_URL: postgresql://notes:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/notes
+      PORT: 8080
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  notesdata:

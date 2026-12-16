@@ -23,6 +23,17 @@ else
   done
 fi
 
+if [ -f app/compose.yaml ]; then
+  echo "--- compose ---"
+  if bash tools/test-compose.sh > /tmp/compose-test.log 2>&1; then
+    echo "ok: stack comes up, reaches the db by name, data survives a restart"
+  else
+    echo "FAIL: compose tests"
+    tail -8 /tmp/compose-test.log
+    fails=$((fails + 1))
+  fi
+fi
+
 if [ -f app/Dockerfile ]; then
   echo "--- image ---"
   if bash tools/test-image.sh > /tmp/image-test.log 2>&1; then
