@@ -1,0 +1,11 @@
+# Settings that are not secret. Changing this file and re-applying does not
+# restart anything by itself, which is one of the day's lessons.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: notes-config
+  namespace: batch-student01
+data:
+  PORT: "8080"
+  POSTGRES_USER: notes
+  POSTGRES_DB: notes

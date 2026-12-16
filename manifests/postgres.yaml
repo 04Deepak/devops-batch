@@ -1,0 +1,61 @@
+# The database, in its own Deployment, with a Service in front of it.
+#
+# The Service is the whole point: Pods come and go and their addresses change,
+# so the application must never know a Pod's address. It knows the name `db`,
+# and the Service keeps that name pointing at whichever Pod is currently
+# alive.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: db
+  namespace: batch-student01
+  labels:
+    app: db
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: db
+  template:
+    metadata:
+      labels:
+        app: db
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                configMapKeyRef:
+                  name: notes-config
+                  key: POSTGRES_USER
+            - name: POSTGRES_DB
+              valueFrom:
+                configMapKeyRef:
+                  name: notes-config
+                  key: POSTGRES_DB
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: notes-secret
+                  key: POSTGRES_PASSWORD
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "notes"]
+            initialDelaySeconds: 3
+            periodSeconds: 2
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: db
+  namespace: batch-student01
+spec:
+  selector:
+    app: db
+  ports:
+    - port: 5432
+      targetPort: 5432

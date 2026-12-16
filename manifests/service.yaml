@@ -1,0 +1,17 @@
+# A stable name and address for the application's Pods.
+#
+# `selector` is how the Service finds them: it matches Pod labels, not
+# Deployment names. If these labels do not match the Pod's labels, the
+# Service has no endpoints and everything times out while looking perfectly
+# healthy.
+apiVersion: v1
+kind: Service
+metadata:
+  name: notes
+  namespace: batch-student01
+spec:
+  selector:
+    app: notes
+  ports:
+    - port: 80
+      targetPort: 8080

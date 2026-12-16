@@ -1,10 +1,6 @@
-# One Deployment, one Pod, two containers.
-#
-# The database lives in the same Pod as the application today, which is why
-# the application can reach it on localhost: containers in one Pod share a
-# network. This is a deliberate stepping stone, not good practice. On day 13
-# the database moves into its own Deployment with a Service in front of it,
-# which is how it should be.
+# The application, on its own now. The database moved to postgres.yaml on
+# day 13, with a Service called `db` in front of it, which is why
+# DATABASE_URL names `db` instead of localhost.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -29,17 +25,32 @@ spec:
           ports:
             - containerPort: 8080
           env:
-            - name: DATABASE_URL
-              value: postgresql://notes:dev@localhost:5432/notes
             - name: PORT
-              value: "8080"
-
-        - name: db
-          image: postgres:16
-          env:
-            - name: POSTGRES_USER
-              value: notes
+              valueFrom:
+                configMapKeyRef:
+                  name: notes-config
+                  key: PORT
             - name: POSTGRES_PASSWORD
-              value: dev
-            - name: POSTGRES_DB
-              value: notes
+              valueFrom:
+                secretKeyRef:
+                  name: notes-secret
+                  key: POSTGRES_PASSWORD
+            - name: DATABASE_URL
+              value: postgresql://notes:$(POSTGRES_PASSWORD)@db:5432/notes
+
+          # Liveness: is this container wedged and in need of a restart?
+          # Readiness: should it be sent traffic right now? A Pod that is not
+          # ready is left out of the Service, which is how a slow start stops
+          # being an outage.
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 2
+            periodSeconds: 2

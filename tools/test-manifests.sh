@@ -30,8 +30,17 @@ done
 echo "--- apply ---"
 tmp=$(mktemp -d)
 for f in "${files[@]}"; do
-  sed -e "s|REPLACE_WITH_YOUR_IMAGE|$IMAGE|g" -e "s|batch-student01|$NS|g" "$f" > "$tmp/$(basename "$f")"
+  sed -e "s|REPLACE_WITH_YOUR_IMAGE|$IMAGE|g" \
+      -e "s|batch-student01|$NS|g" \
+      -e "s|student01.notes.local|$NS.notes.local|g" "$f" > "$tmp/$(basename "$f")"
 done
+# Students copy secret.example.yaml to secret.yaml and change the password;
+# the example itself is never applied.
+if [ -f "$tmp/secret.example.yaml" ]; then
+  sed 's|change-me-before-you-apply-this|test-only-password|' \
+    "$tmp/secret.example.yaml" > "$tmp/secret.yaml"
+  rm -f "$tmp/secret.example.yaml"
+fi
 # The namespace has to exist before anything that lives in it.
 kubectl apply -f "$tmp/namespace.yaml" >/dev/null 2>&1
 if ! kubectl apply -f "$tmp" >/dev/null 2>&1; then
@@ -43,8 +52,9 @@ fi
 echo "ok: applied"
 
 echo "--- pod becomes Ready ---"
-if kubectl -n "$NS" wait --for=condition=available --timeout=150s deployment/notes >/dev/null 2>&1; then
-  echo "ok: deployment available"
+deps=$(kubectl -n "$NS" get deployments -o name 2>/dev/null | tr '\n' ' ')
+if kubectl -n "$NS" wait --for=condition=available --timeout=180s $deps >/dev/null 2>&1; then
+  echo "ok: deployments available ($deps)"
 else
   echo "FAIL: deployment did not become available"
   kubectl -n "$NS" get pods 2>&1 | tail -5
@@ -52,10 +62,21 @@ else
   fails=$((fails + 1))
 fi
 
+echo "--- the Service has endpoints ---"
+if [ -n "$(kubectl -n "$NS" get endpoints notes -o jsonpath='{.subsets[*].addresses[*].ip}' 2>/dev/null)" ]; then
+  echo "ok: the notes Service has endpoints"
+else
+  echo "FAIL: the notes Service has no endpoints, so its selector matches no Pod"
+  kubectl -n "$NS" get endpoints 2>&1 | tail -3
+  fails=$((fails + 1))
+fi
+
 echo "--- the app answers /health through the cluster ---"
+target="http://notes.$NS.svc.cluster.local/health"
+kubectl -n "$NS" get svc notes >/dev/null 2>&1 || \
+  target="http://$(kubectl -n "$NS" get pod -l app=notes -o jsonpath='{.items[0].status.podIP}'):8080/health"
 health=$(kubectl -n "$NS" run curl-probe-$RANDOM --rm -i --restart=Never \
-  --image=curlimages/curl:latest --quiet -- \
-  -s --max-time 5 "http://$(kubectl -n "$NS" get pod -l app=notes -o jsonpath='{.items[0].status.podIP}'):8080/health" 2>/dev/null)
+  --image=curlimages/curl:latest --quiet -- -s --max-time 5 "$target" 2>/dev/null)
 if echo "$health" | grep -q '"status":"ok"'; then
   echo "ok: /health returned $health"
 else
