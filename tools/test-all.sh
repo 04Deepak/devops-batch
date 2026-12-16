@@ -23,6 +23,17 @@ else
   done
 fi
 
+if [ -f app/Dockerfile ]; then
+  echo "--- image ---"
+  if bash tools/test-image.sh > /tmp/image-test.log 2>&1; then
+    echo "ok: image builds, runs non-root and serves /health"
+  else
+    echo "FAIL: image tests"
+    tail -8 /tmp/image-test.log
+    fails=$((fails + 1))
+  fi
+fi
+
 echo "==="
 if [ "$fails" -eq 0 ]; then
   echo "SUITE PASS"

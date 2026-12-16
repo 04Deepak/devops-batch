@@ -1,0 +1,11 @@
+# Anything listed here is never sent to the build, which keeps the image
+# small and stops a local .env from ever reaching a published image.
+.git
+.gitignore
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+test_app.py
+requirements-dev.txt
+README.md
