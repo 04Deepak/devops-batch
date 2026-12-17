@@ -33,8 +33,23 @@ cd notes-app
 git switch -c add-dockerfile
 ```
 
-Replace `YOUR-ORG` with your own GitHub username. Then check you have what
-you expect:
+Replace `YOUR-ORG` with your own GitHub username.
+
+If day 6 did not finish and you have nothing on GitHub of your own, say so
+now and clone the course copy instead, which is the same five files:
+
+```bash
+cd ~
+git clone https://github.com/04Deepak/notes-app.git
+cd notes-app
+git switch -c add-dockerfile
+```
+
+You will be able to build and run today, but not push, because that
+repository is not yours. Sort out your own before day 10, which is where
+pushing stops being optional.
+
+Then check you have what you expect:
 
 ```bash
 ls

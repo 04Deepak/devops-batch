@@ -12,8 +12,23 @@ writing any of it.
 
 - [ ] **A clean copy of the app at `/opt/notes-app` on every container,
       world-readable.** The lab opens with `cp -r /opt/notes-app ~/notes-app`.
-- [ ] **That copy contains exactly six files, and no more.** Seed it from
-      `app/` in the course repository, taking only these:
+- [ ] **That copy contains exactly six files, and no more.** The canonical
+      copy is `https://github.com/04Deepak/notes-app`, which holds those six
+      and nothing else, so seeding the server is one command:
+
+      ```bash
+      git clone https://github.com/04Deepak/notes-app /opt/notes-app
+      rm -rf /opt/notes-app/.git
+      chmod -R a+rX /opt/notes-app
+      ```
+
+      The `rm -rf` matters. Part 1 has them run `git init` on this
+      directory, and `git init` inside a clone prints
+      `Reinitialized existing Git repository` and leaves someone else's
+      history and remote in place. Delete the `.git` and they start the
+      history themselves, which is the lesson.
+
+      The six files, if you ever need to check by hand:
 
       ```
       README.md  app.py  requirements.txt  requirements-dev.txt  test_app.py  .gitignore
