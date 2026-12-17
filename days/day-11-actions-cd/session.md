@@ -15,11 +15,21 @@ down**. A student without it cannot do day 12's lab.
       section and day 9's volume deep-dive are the two blocks to drop, not
       anything from day 12 onward.
 - [ ] Both workflows pass `actionlint`, and the CI commands were run for
-      real. **GHCR publishing was not verified**, because it publishes to a
-      real account. Run this workflow on one of your own repositories before
-      class and confirm the package appears with two tags.
+      real. **The push to GHCR itself was not verified**, because it
+      publishes to a real account. Run this workflow on one of your own
+      repositories before class and confirm the package appears with two
+      tags.
+- [ ] **Check the room's usernames for capital letters before this session.**
+      Run `build.yml` on a real repository once and it will tell you: an
+      account like `04Deepak` or `Deepak-root` makes
+      `ghcr.io/${{ github.repository }}` an invalid tag, and the build dies
+      before it starts with a message that never says "username". The lab's
+      "Work out the image name" step exists because of that, found by
+      running it for real rather than by reading it. Anyone whose name is
+      all lowercase will not see the problem and will wonder why the step is
+      there, which is the point to make out loud.
 - [ ] Decide whether packages are published under the organisation or the
-      student's own account, and make sure `${{ github.repository }}`
+      student's own account, and make sure `$GITHUB_REPOSITORY`
       resolves the way you told them on day 8.
 - [ ] Have a way to collect the commit hashes: a shared document, or a note
       on the board per student. Someone will lose theirs overnight.
@@ -133,6 +143,31 @@ correctly and then was not allowed to write.
 Teach the general shape: **authentication and authorisation are different
 failures that look alike.** "Who are you" succeeded; "may you do this" did
 not. Put `permissions:` back and it publishes.
+
+### Breakage 1a: the capital letter in a username
+
+Worth two minutes even if nobody hits it, because it is a clean example of a
+message that tells you the truth and still tells you nothing.
+
+Delete the "Work out the image name" step on a repository whose owner has a
+capital letter, push to `main`, and show them the log:
+
+```
+ERROR: failed to build: invalid tag "ghcr.io/04Deepak/notes-app:a025a49cc013...": repository name must be lowercase
+```
+
+Ask the room what is wrong before explaining. They will look for a typo in
+the tag, because the message is about tags. Then point at the one capital
+letter. Three things to draw out:
+
+- The rule belongs to registries, not to GitHub. The same name is a perfectly
+  good account and a perfectly bad image name, which is why one step has to
+  translate between them.
+- It failed before the build, so nothing in the log is about their code. Ten
+  minutes can go into reading a Dockerfile that was never read by anything.
+- Half the room will never meet this bug on their own machine. That is what
+  makes it worth showing: it is the shape of nearly every bug you will debug
+  for someone else.
 
 ### Breakage 2: the secret that is empty
 

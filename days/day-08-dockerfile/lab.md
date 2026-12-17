@@ -342,6 +342,12 @@ docker tag notes:v1 ghcr.io/YOUR-ORG/notes-app:v1
 docker image ls | grep notes-app
 ```
 
+**Type your username in lowercase**, whatever capitals it has on GitHub.
+Registries do not allow them. If your GitHub name is `04Deepak`, the image
+is `ghcr.io/04deepak/notes-app`. Log in with your name as it really is, tag
+with it lowercased, and both work: the login is a username, the tag is an
+image name, and only one of them has the rule.
+
 ```bash
 docker push ghcr.io/YOUR-ORG/notes-app:v1
 ```
@@ -467,6 +473,14 @@ denied: permission_denied: write_package
 ```
 You are logged in, but not allowed to publish to that organisation. Check
 the organisation name in the tag matches one you belong to.
+
+```
+error parsing reference: "ghcr.io/04Deepak/notes-app:v1" is not a valid repository/tag: invalid reference format: repository name (04Deepak/notes-app) must be lowercase
+```
+There is a capital letter in your image name. The last four words are the
+whole message; everything before them is Docker showing its working. Lowercase
+the username part of the tag and run it again. Your GitHub account keeps its
+capitals; only the image name loses them.
 
 **The build fails on `COPY app.py .` even though the file is right there.**
 Check `.dockerignore`. Verified: if `app.py` is listed there, the build fails

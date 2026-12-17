@@ -33,6 +33,14 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # ghcr.io refuses a capital letter anywhere in an image name, and
+      # github.repository keeps whatever capitals are in your username, so
+      # "04Deepak/notes-app" would be rejected before the build even starts.
+      # Lowercase it once, here, and use the result below.
+      - name: Work out the image name
+        run: |
+          echo "IMAGE=ghcr.io/$(echo "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_ENV"
+
       - name: Build and push
         uses: docker/build-push-action@v6
         with:
@@ -41,7 +49,7 @@ jobs:
           # Two names for one image: the commit it was built from, which
           # never changes, and latest, which always moves.
           tags: |
-            ghcr.io/${{ github.repository }}:${{ github.sha }}
-            ghcr.io/${{ github.repository }}:latest
+            ${{ env.IMAGE }}:${{ github.sha }}
+            ${{ env.IMAGE }}:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max

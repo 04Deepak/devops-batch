@@ -54,6 +54,45 @@ else
   fails=$((fails + 1))
 fi
 
+echo "--- the published image name is lowercase ---"
+# GHCR rejects capitals in a repository name, and github.repository carries
+# whatever capitals are in the owner's username (04Deepak, Deepak-root). A
+# workflow that interpolates it straight into a tag fails for those students
+# on their first merge to main.
+if grep -qE 'ghcr\.io/\$\{\{ *github\.repository *\}\}' .github/workflows/build.yml; then
+  echo "FAIL: build.yml tags an image with github.repository, which keeps the owner's capitals"
+  fails=$((fails + 1))
+fi
+
+namestep=$(grep -E 'IMAGE=' .github/workflows/build.yml | head -1 | sed 's/^ *//')
+if [ -z "$namestep" ]; then
+  echo "FAIL: build.yml has no step that derives a lowercase image name"
+  fails=$((fails + 1))
+else
+  envfile=$(mktemp)
+  if GITHUB_REPOSITORY="04Deepak/devops-batch" GITHUB_ENV="$envfile"      bash -c "$namestep" >/dev/null 2>&1; then
+    image=$(sed -n 's/^IMAGE=//p' "$envfile")
+    if [ "$image" = "ghcr.io/04deepak/devops-batch" ]; then
+      echo "ok: 04Deepak/devops-batch becomes $image"
+    else
+      echo "FAIL: expected ghcr.io/04deepak/devops-batch, got '$image'"
+      fails=$((fails + 1))
+    fi
+    # Prove the result is a reference docker will actually accept.
+    if docker image tag alpine:latest "$image:selftest" >/dev/null 2>&1; then
+      docker image rm "$image:selftest" >/dev/null 2>&1
+      echo "ok: docker accepts $image:selftest as a tag"
+    else
+      echo "FAIL: docker rejects '$image:selftest' as a tag"
+      fails=$((fails + 1))
+    fi
+  else
+    echo "FAIL: build.yml's image-name command did not run"
+    fails=$((fails + 1))
+  fi
+  rm -f "$envfile"
+fi
+
 echo "==="
 if [ "$fails" -eq 0 ]; then echo "WORKFLOW TESTS PASS"; exit 0; fi
 echo "WORKFLOW TESTS FAILED: $fails"; exit 1

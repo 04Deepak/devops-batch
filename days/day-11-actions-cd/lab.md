@@ -49,14 +49,18 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Work out the image name
+        run: |
+          echo "IMAGE=ghcr.io/$(echo "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_ENV"
+
       - name: Build and push
         uses: docker/build-push-action@v6
         with:
           context: .
           push: true
           tags: |
-            ghcr.io/${{ github.repository }}:${{ github.sha }}
-            ghcr.io/${{ github.repository }}:latest
+            ${{ env.IMAGE }}:${{ github.sha }}
+            ${{ env.IMAGE }}:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max
 ```
@@ -65,6 +69,24 @@ Two workflows, not one, and the split is deliberate: tests run on every
 branch and every pull request, publishing happens only when something reaches
 `main`. A pull request is somebody else's code until it is merged, and you do
 not publish somebody else's code.
+
+### The step in the middle
+
+`$GITHUB_REPOSITORY` is set for you on every run and holds `owner/name`, so
+the obvious thing to write is `ghcr.io/${{ github.repository }}` and never
+think about it again. It works, right up until your username has a capital
+letter in it, and then it fails on your first merge to `main` with a message
+about tags that does not mention usernames at all. Day 8 part 6 taught you
+the rule: registries refuse capitals.
+
+So the step lowercases it once and writes the answer into `$GITHUB_ENV`,
+which is how one step hands a value to the steps after it. `${{ env.IMAGE }}`
+below is that value. `tr` is day 1's.
+
+If your GitHub username is all lowercase already, this step changes nothing
+and costs you a second. Leave it in: you will work with other people's
+accounts, and this is the kind of bug that only appears on somebody else's
+machine.
 
 ---
 
@@ -213,7 +235,8 @@ anywhere. Make it public now and skip that tomorrow.
 Add a job that refuses to publish an image that is too big.
 
 1. Add a step after the build that runs
-   `docker image inspect ghcr.io/${{ github.repository }}:${{ github.sha }} --format='{{.Size}}'`.
+   `docker image inspect ghcr.io/YOUR-ORG/notes-app:latest --format='{{.Size}}'`,
+   with your username in lowercase.
 2. Make the step fail if the number is larger than, say, 300000000 bytes.
 3. Push something that breaks it, and watch the publish stop.
 
@@ -300,7 +323,16 @@ prints your secrets. Secrets are available on `main`.
 Error: buildx failed with: ERROR: denied: permission_denied: write_package
 ```
 You are logged in but not allowed to publish under that name. Check that
-`${{ github.repository }}` resolves to an organisation you can publish to.
+`$GITHUB_REPOSITORY` names an account or organisation you can publish to.
+
+```
+ERROR: failed to build: invalid tag "ghcr.io/04Deepak/notes-app:a025a49cc013...": repository name must be lowercase
+```
+You left the "Work out the image name" step out, or you went back to
+`ghcr.io/${{ github.repository }}` in the tags. Your username has a capital
+letter in it and registries do not take them. This failure happens before
+anything is built, so there is nothing in the log about your code: the whole
+message is the last four words.
 
 ---
 
