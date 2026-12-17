@@ -9,14 +9,22 @@ gets committed and reviewed like everything else.
 Mac users: day 7's `mac.md` still applies, and part 4 is the bit that needs
 it.
 
+The application is the one you have had since day 5: the notes API you
+copied from `/opt/notes-app`, made into a repository, and pushed to GitHub on
+day 6. You are not writing any Python today. You are packaging what is
+already there.
+
+Your instinct will be to carry on where day 5 left off:
+
 ```bash
 cd ~/notes-app
 git switch -c add-dockerfile
 ```
 
-Wait: yesterday was on your laptop and your repository is on the server.
-Clone it to your laptop now, which is also how you will get code onto any
-machine for the rest of your life:
+**Do not run that yet.** Days 5 and 6 were on the server; day 7 moved you to
+your own laptop, and that is where Docker is. There is no `~/notes-app` here.
+Your code is on GitHub, which is exactly what GitHub is for. Clone it, which
+is also how you will get code onto any machine for the rest of your life:
 
 ```bash
 cd ~
@@ -24,6 +32,20 @@ git clone git@github.com:YOUR-ORG/notes-app.git
 cd notes-app
 git switch -c add-dockerfile
 ```
+
+Replace `YOUR-ORG` with your own GitHub username. Then check you have what
+you expect:
+
+```bash
+ls
+```
+
+```
+README.md  app.py  requirements-dev.txt  requirements.txt  test_app.py
+```
+
+Five files, the same five as day 5, because days 5 to 7 added no code. If
+you see a `Dockerfile` already, you are in the wrong directory.
 
 ---
 

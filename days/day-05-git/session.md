@@ -12,6 +12,20 @@ writing any of it.
 
 - [ ] **A clean copy of the app at `/opt/notes-app` on every container,
       world-readable.** The lab opens with `cp -r /opt/notes-app ~/notes-app`.
+- [ ] **That copy contains exactly six files, and no more.** Seed it from
+      `app/` in the course repository, taking only these:
+
+      ```
+      README.md  app.py  requirements.txt  requirements-dev.txt  test_app.py  .gitignore
+      ```
+
+      `app/` also holds `Dockerfile`, `.dockerignore`, `compose.yaml` and
+      `.env.example`. Those are the answer key. Day 8 is the students
+      writing the first two and day 9 is them writing the other two, so a
+      seed copied straight from `app/` hands them every lesson of both days
+      before they start. This is the easiest mistake to make here and the
+      most expensive: you lose two of the fifteen days and do not find out
+      until the room says "it is already there."
 - [ ] **That copy must not contain `__pycache__` or `.pytest_cache`.**
       Verified: if it does, `ls` and `git status` in Part 1 show directories
       the handout does not, and on day 1 you learned what a mismatched

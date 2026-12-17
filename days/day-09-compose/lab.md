@@ -322,7 +322,6 @@ Your database password is sitting in a file you are about to commit. On day
 Compose reads a file called `.env` automatically. Make one:
 
 ```bash
-cp .env.example .env
 nano .env
 ```
 
@@ -359,9 +358,38 @@ Check that git is not about to betray you:
 git status
 ```
 
-`.env` must not appear. It is already in `.gitignore` from day 5. `.env.example`
-is the file you commit: same shape, no real secret, so the next person knows
-what to create.
+`.env` must not appear. It is already in `.gitignore` from day 5.
+
+So your password is safe, and the next person to clone this repository has
+no idea the file is needed at all. Fix that with the file you do commit:
+
+```bash
+nano .env.example
+```
+
+```
+# Copy this file to .env and change the value. The real .env is in
+# .gitignore and must never be committed.
+POSTGRES_PASSWORD=change-me-before-you-use-this
+```
+
+Same shape, no real secret. This pair, a real file that is ignored next to
+an example that is committed, is how nearly every project you will join
+handles configuration. Check it is the example and not the real one that git
+can see:
+
+```bash
+git status --short
+```
+
+```
+?? .env.example
+?? compose.yaml
+```
+
+Two untracked files, both of which you want to commit in part 7. `.env` is
+not among them, which is the whole point. If it does show up, stop and tell
+the instructor.
 
 ---
 
@@ -485,7 +513,7 @@ is a typo in the name.
 ```
 error while interpolating services.db.environment.POSTGRES_PASSWORD: required variable POSTGRES_PASSWORD is missing a value: set POSTGRES_PASSWORD in .env
 ```
-You have not made your `.env` yet. `cp .env.example .env` and put a value in
+You have not made your `.env` yet. `nano .env` and put a value in
 it. This message is the `:?` part of Part 5 doing its job.
 
 ```
