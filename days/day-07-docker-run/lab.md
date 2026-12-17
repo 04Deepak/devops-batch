@@ -6,6 +6,11 @@ happens on your own laptop.
 You should have Docker Desktop installed and three images pulled, from
 `install.md`. If you do not, say so now rather than in twenty minutes.
 
+If your laptop is a Mac, take `mac.md` as well and keep it beside this one.
+It covers the places where a Mac behaves differently from the Windows
+laptops in the room, including two ports that are already taken before you
+start. It is the same card for days 7, 8 and 9.
+
 ---
 
 ## Part 1: What a container is, by running one

@@ -6,6 +6,9 @@ application you pushed to GitHub, and publish it so anyone can run it.
 Work in your repository, not in a scratch directory. What you write today
 gets committed and reviewed like everything else.
 
+Mac users: day 7's `mac.md` still applies, and part 4 is the bit that needs
+it.
+
 ```bash
 cd ~/notes-app
 git switch -c add-dockerfile
@@ -211,6 +214,7 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .env
+.DS_Store
 test_app.py
 requirements-dev.txt
 README.md
@@ -218,7 +222,9 @@ README.md
 
 It works like `.gitignore`, for builds. Note what is excluded and why: the
 tests and the development requirements have no business in a production
-image, which is the reason day 5 gave you two requirements files.
+image, which is the reason day 5 gave you two requirements files. `.DS_Store`
+is a file macOS leaves in every folder you have opened in Finder; Windows
+users will never see one and can leave the line in anyway.
 
 Rebuild and confirm nothing broke:
 

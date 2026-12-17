@@ -1,7 +1,8 @@
 # Day 7 Session: Running containers
 
 **Student handout:** `lab.md`. **Install guide:** `install.md`, given out on
-day 6 to be done the night before.
+day 6 to be done the night before. **Mac card:** `mac.md`, handed to the Mac
+users on day 7 and used again on days 8 and 9.
 
 Today the course moves from the server to their laptops. Expect setup
 friction for the first time since day 1, and budget for it.
@@ -21,6 +22,10 @@ friction for the first time since day 1, and budget for it.
       whether they get a namespace on your cluster.
 - [ ] Have `install.md`'s verification command on screen as people arrive:
       `docker version`, and they should see a `Server` section.
+- [ ] Count the Macs and hand those people `mac.md`. Ask the Mac users to
+      read its first two sections before the lab starts: the `$` paste and
+      the ports that AirPlay Receiver already holds. Both cost about five
+      minutes each if they meet them cold mid-lab.
 
 ---
 
@@ -141,6 +146,22 @@ docker ps
 Say it explicitly: this is day 4's `Address already in use`, in Docker's
 words. Same problem, same fix, different wrapping. They will meet it a third
 time on day 13.
+
+The Mac users can get a second, different message for the same problem, and
+it is worth showing them both. When the port is held by something outside
+Docker, the daemon refuses earlier and words it another way:
+
+```
+docker: Error response from daemon: ports are not available: exposing port TCP 0.0.0.0:5000 -> 127.0.0.1:0: listen tcp 0.0.0.0:5000: bind: address already in use
+```
+
+Ports 5000 and 7000 are held on every Mac by AirPlay Receiver, so a Mac user
+following any tutorial that uses port 5000 hits this on their first command.
+Worse, the failed bind still leaves the container behind in `Created`, so
+their next attempt fails with a name conflict instead and they chase the
+wrong error. Show `docker ps -a` and `docker rm -f` as the pair that clears
+it. It is all in `mac.md`; the point of showing it live is that they stop
+believing a second error means a second problem.
 
 ### Breakage 2: the container that exits immediately
 

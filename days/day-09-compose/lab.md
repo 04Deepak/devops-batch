@@ -4,6 +4,9 @@ Yesterday you ran two containers by hand, with a network, four environment
 variables and two long commands. Today that becomes one file and one
 command, and the file goes in git.
 
+Mac users: day 7's `mac.md` still applies, especially the volumes section,
+which is what part 4 is about.
+
 ```bash
 cd ~/notes-app
 git switch main
