@@ -1,6 +1,6 @@
 # Day 10 Lab: A robot that runs your tests
 
-Your repository has had three tests in it since day 5, in `test_app.py`, and
+Your repository has had seven tests in it since day 5, in `test_app.py`, and
 nobody has run them. Today a machine runs them on every push, for free,
 before anyone reviews your work.
 
@@ -32,16 +32,24 @@ docker compose run --rm app python -m pytest -v
 ```
 
 ```
-test_app.py::test_health_returns_ok PASSED
-test_app.py::test_posted_note_comes_back_in_the_list PASSED
-test_app.py::test_post_without_text_is_rejected PASSED
+test_app.py::test_health_returns_ok PASSED                               [ 14%]
+test_app.py::test_posted_note_comes_back_in_the_list PASSED              [ 28%]
+test_app.py::test_post_without_text_is_rejected PASSED                   [ 42%]
+test_app.py::test_home_page_is_html PASSED                               [ 57%]
+test_app.py::test_home_page_lists_the_notes PASSED                       [ 71%]
+test_app.py::test_home_page_names_the_container_it_is_running_in PASSED  [ 85%]
+test_app.py::test_the_form_adds_a_note_and_redirects_home PASSED         [100%]
 
-3 passed in 0.16s
+7 passed in 0.20s
 ```
 
-Three tests, passing. Read `test_app.py` now; it is short. Notice the third
-one checks that a note with no text is **rejected**, which is a test that a
-mistake is handled rather than that the happy path works.
+Seven tests, passing. Read `test_app.py` now; it is short. Two of them are
+worth stopping on. `test_post_without_text_is_rejected` checks that a note
+with no text is **rejected**, which is a test that a mistake is handled
+rather than that the happy path works. And
+`test_home_page_names_the_container_it_is_running_in` is the page you have
+been opening in your browser, checked by a machine that has no browser: it
+asks for the HTML and looks for the hostname in it.
 
 Those four commands are everything today automates. There is no magic
 coming.

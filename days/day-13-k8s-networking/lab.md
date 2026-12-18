@@ -421,6 +421,18 @@ curl http://student01.notes.local/health
 {"status":"ok"}
 ```
 
+Then open that address in your browser:
+
+```bash
+open http://student01.notes.local
+```
+
+No port number. This is the first time all fortnight that your application
+has had a real address rather than a port on your laptop, and it is the
+address a colleague would be given. The `served by` line now shows a Pod
+name, not a container id, because the thing answering you is scheduled by
+Kubernetes.
+
 Day 4's `/etc/hosts` and day 4's names, used for real.
 
 ---

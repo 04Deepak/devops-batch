@@ -296,7 +296,28 @@ curl http://localhost:8080/health
 {"status":"ok"}
 ```
 
-That is your own application, in your own image, built by you.
+Now stop reading the terminal and open it:
+
+```bash
+open http://localhost:8080
+```
+
+On Windows use `start http://localhost:8080`, or just type `localhost:8080`
+into your browser.
+
+That is your own application, in your own image, built by you. Write a note
+in the box and press Add.
+
+Look at the small grey line under the heading:
+
+```
+served by 7a7ad5d447e3
+```
+
+That is the container id of the thing answering you, the same id
+`docker ps` shows. Nothing else on your laptop is serving that page. Keep
+that line in mind: on day 15 you will run three copies of this application at
+once, and refreshing the page will land you on different ones.
 
 ```bash
 curl -X POST http://localhost:8080/notes -H "Content-Type: application/json" -d '{"text":"from my own image"}'
@@ -309,6 +330,11 @@ curl -X POST http://localhost:8080/notes -H "Content-Type: application/json" -d 
 ```bash
 curl http://localhost:8080/notes
 ```
+
+The note you typed into the page and the note you posted with `curl` are both
+there, in both places. The page and the API are two doors into one
+application, which is worth knowing before day 13 asks a machine to use the
+second one.
 
 Look closely at the `DATABASE_URL` you passed: the host is `db`, the
 container's name. Day 4's names, inside Docker's own network. Tomorrow

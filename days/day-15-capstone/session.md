@@ -162,6 +162,30 @@ but tell them at the start to use a new hostname with the new namespace.
 
 ---
 
+## The two-minute finish, before the monitoring demo
+
+Requirement 3 is three replicas, and until now "three replicas" has been a
+number in a column. Make it something they can see. On any finished machine,
+open the application in a browser and refresh half a dozen times while the
+room watches the `served by` line.
+
+Verified on a three-replica deployment: twelve requests through the Service
+landed 8, 3 and 1 across the three Pods. Say that number out loud, because
+the lesson is in the unevenness:
+
+- A Service picks a Pod per connection, at random. It is not a tidy rotation,
+  so refreshing can show the same Pod twice and then jump. A student who
+  refreshes three times, sees one name, and concludes their replicas are
+  broken has made a reasonable mistake.
+- All three show the same notes, because all three talk to one database. The
+  three-replicas-three-databases trap from day 12 is now visibly fixed, and
+  this is the moment to point back at it.
+- Put `kubectl -n THEIRNAMESPACE get pods` on screen beside the browser so the
+  name in the page matches a row in the listing. That is the fortnight in one
+  screenshot, and it is worth telling them to take one.
+
+---
+
 ## 25 min: Monitoring demo
 
 Follow `monitoring-demo.md`. Watch only, no laptops open. Say that at the

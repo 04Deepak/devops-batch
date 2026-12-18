@@ -78,8 +78,14 @@ else
       echo "FAIL: expected ghcr.io/04deepak/devops-batch, got '$image'"
       fails=$((fails + 1))
     fi
-    # Prove the result is a reference docker will actually accept.
-    if docker image tag alpine:latest "$image:selftest" >/dev/null 2>&1; then
+    # Prove the result is a reference docker will actually accept. Any local
+    # image will do as the source; naming a specific one made this fail the
+    # day that image was not on the machine.
+    src=$(docker image ls -q | head -1)
+    if [ -z "$src" ]; then
+      echo "FAIL: no local image to test a tag against"
+      fails=$((fails + 1))
+    elif docker image tag "$src" "$image:selftest" >/dev/null 2>&1; then
       docker image rm "$image:selftest" >/dev/null 2>&1
       echo "ok: docker accepts $image:selftest as a tag"
     else

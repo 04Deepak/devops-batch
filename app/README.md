@@ -7,13 +7,27 @@ what it does.
 
 ## What it does
 
-It keeps a list of notes in a database. Three things you can ask it:
+It keeps a list of notes in a database. Open it in a browser and you get a
+page: a box to write a note, the notes you have written, and the name of the
+container serving you. Underneath that page is a small JSON API, which is the
+part the rest of the course talks to.
 
 | Ask | What happens |
 |---|---|
+| `GET /` | The page, as HTML |
 | `GET /health` | It answers `{"status":"ok"}` if it is alive |
 | `GET /notes` | It gives you every note, as a list |
 | `POST /notes` with `{"text":"..."}` | It saves one note |
+| `POST /notes/new` with a form | What the page's own Add button does |
+
+The page is plain HTML rendered by the server. No JavaScript, no fonts or
+stylesheets fetched from anywhere, so it works on classroom wifi and in a
+cluster with no internet access.
+
+"served by" names the machine the page came from. On your laptop that is a
+container id. On day 15, with three copies of the application running, it
+changes as you refresh, and that is the clearest view you will get of what a
+load balancer does.
 
 `/health` exists for machines, not people. On day 13 Kubernetes will call it
 every few seconds to decide whether your app is working. That is the only
@@ -85,10 +99,10 @@ curl http://localhost:8080/notes
 
 | File | What it is |
 |---|---|
-| `app.py` | the whole application, about 80 lines |
+| `app.py` | the whole application, page included |
 | `requirements.txt` | what it needs to run |
 | `requirements-dev.txt` | what it needs to be tested, which is not the same thing |
-| `test_app.py` | three tests; day 10 makes a robot run them |
+| `test_app.py` | seven tests; day 10 makes a robot run them |
 
 The split between the two requirements files matters: the image you ship on
 day 8 installs only the first one, because a test runner has no business in

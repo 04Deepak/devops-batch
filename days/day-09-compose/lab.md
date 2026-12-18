@@ -115,6 +115,16 @@ curl http://localhost:8080/health
 {"status":"ok"}
 ```
 
+And open it, because today the whole stack came up from one file:
+
+```bash
+open http://localhost:8080
+```
+
+Same page as yesterday, but yesterday took you four commands and a network
+you made by hand. Note the `served by` line: it is a different container id
+now, because Compose built and started a new one.
+
 If instead `app` has exited again, read the log:
 
 ```bash

@@ -16,7 +16,10 @@ if ! docker ps --format '{{.Names}}' | grep -q '^k3s$'; then
   echo "--- starting k3s ---"
   mkdir -p "$KUBEDIR"
   docker rm -f k3s >/dev/null 2>&1
-  docker run -d --name k3s --privileged --network host \
+  # The API port is published rather than shared through --network host:
+  # Docker Desktop stopped exposing host-networked ports to macOS, so the
+  # host's kubectl could reach nothing and every run failed with "no cluster".
+  docker run -d --name k3s --privileged -p 6443:6443 \
     -e K3S_KUBECONFIG_MODE=644 rancher/k3s:v1.31.4-k3s1 \
     server --disable traefik --disable metrics-server >/dev/null
   for _ in $(seq 1 60); do
