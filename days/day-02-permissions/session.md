@@ -216,15 +216,13 @@ log out, and find out why it failed by reading the logs instead of guessing.
 
 ## The days 1 and 2 practical
 
-Twelve marked tasks covering both days, in a throwaway Ubuntu container,
-one per candidate. Pass mark 9. Sit it at the end of today, or at the start
-of day 3 as the recap.
+Twelve marked tasks covering both days, in a throwaway Ubuntu container on
+the student's own laptop. Pass mark 9. Nobody marks it but them.
 
-Build it once on the server, install the wrapper, and let them start their
-own: `tests/linux-days-1-2/README.md` has the four commands. Practice mode
-prints hints and will give the answers, so hand that mode out afterwards
-for revision, not before.
+Mention it today, but they cannot sit it today: it needs Docker, which they
+install on day 7. Tell them it is coming, and that the gap is deliberate,
+because a paper you sit a week later tells you what you actually kept.
 
-One task needs network access, because installing a package is one of the
-things day 2 taught. Check the server can reach the archive before the
-room tries it fifteen times at once.
+When the time comes it is three lines, in `tests/README.md`: clone the
+course repository, run `tests/exam.sh`, pick 1 for the test or 2 for
+practice with hints and answers.

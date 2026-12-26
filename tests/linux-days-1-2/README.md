@@ -1,52 +1,22 @@
 # Days 1 and 2 practical: Linux
 
 Twelve tasks on the shell, paths, files, permissions, users and processes.
-Pass mark 9. Ubuntu 24.04, the same as the server the course runs on, so
-every command they were taught behaves the way it did in class.
+Pass mark 9. Ubuntu 24.04, the same as the machine the first week ran on,
+so every command behaves the way it did in class.
 
-Each candidate gets their own throwaway container. Nothing is shared and
-nothing survives it, so there is nothing they can break that matters.
+It runs on the student's own laptop, in a throwaway container. Nothing is
+shared, nothing survives it, and nothing it does touches the laptop itself.
 
-## Build it on the server
-
-```
-docker build -t devops-linux-test tests/linux-days-1-2
-```
-
-## Let candidates start their own
-
-They have SSH accounts, not Docker. Giving them Docker would give them root
-on the host, so install a wrapper that starts one container and nothing
-else:
+## Sitting it
 
 ```
-sudo cp tests/linux-days-1-2/sit-exam /usr/local/bin/sit-exam
-sudo chmod 755 /usr/local/bin/sit-exam
-echo "%students ALL=(root) NOPASSWD: /usr/local/bin/sit-exam" | sudo tee /etc/sudoers.d/90-sit-exam
-sudo chmod 440 /etc/sudoers.d/90-sit-exam
+./tests/exam.sh linux
+./tests/exam.sh linux practice
 ```
 
-Then each candidate, in their own SSH session, runs one of:
+The first run builds the image, which takes a minute and needs network.
 
-```
-sudo sit-exam
-sudo sit-exam practice
-```
-
-The wrapper passes their own username through, so the paper is marked in
-their name, and names the container `exam-<username>` so you can see the
-room in `docker ps`.
-
-## Or start one yourself
-
-```
-docker run --rm -it -e STUDENT=priya devops-linux-test
-docker run --rm -it -e STUDENT=priya -e EXAM_MODE=practice devops-linux-test
-```
-
-## What the candidate sees
-
-A shell, and five commands:
+## The five commands inside
 
 | Command | What it does |
 |---|---|
@@ -54,7 +24,7 @@ A shell, and five commands:
 | `check` | marks the work, a line per task |
 | `hint N` | a nudge (practice mode) |
 | `solution N` | the answer (practice mode) |
-| `reset` | throws their work away and rebuilds the starting world |
+| `reset` | throws the work away and rebuilds the starting world |
 
 ## What it covers
 
@@ -71,18 +41,21 @@ files to copy and delete, a `public.txt` locked to 600, and a
 `locked/root-owned.txt` that belongs to root. The last one is the only task
 that genuinely needs `sudo`.
 
-## Two things to know
+## Three things to know
 
 - **It needs network access**, because one task is installing a package.
-  The apt lists are deliberately absent from the image, so a candidate who
-  installs without refreshing first gets the real `Unable to locate package`
-  error from day 2's card.
-- **`sudo` here does not ask for a password**, unlike the server. The task
-  is knowing when you need `sudo`, not retyping a password.
+  The apt lists are deliberately absent from the image, so installing
+  without refreshing first gives the real `Unable to locate package` error
+  from day 2's card.
+- **`sudo` here does not ask for a password.** The task is knowing when you
+  need `sudo`, not retyping a password.
+- **It needs Docker**, which arrives on day 7, so this paper is sat after
+  the first week rather than at the end of it. That gap is useful: it makes
+  the paper revision as well as a mark.
 
 ## Verifying the paper itself
 
 From the repository root, `tests/verify.sh` marks an untouched container
 (expects 0/12) and then a solved one (expects 12/12). The reference answer
 is in `solutions/solve.sh` and is mounted in for that run only, so it is
-never inside the image a candidate can read.
+never inside the image a student can read.

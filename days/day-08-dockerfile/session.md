@@ -194,17 +194,22 @@ application and its database come up together with one command.
 
 ---
 
-## The days 7 and 8 practical
+## The two practicals
 
-Ten marked tasks covering both Docker days, run on the candidates' own
-laptops against their own containers and images. Pass mark 7. Sit it at the
-end of today, once their image exists.
+Both papers can be sat from today, on their own laptops, start to finish,
+with no server and nobody marking but themselves. Point them at
+`tests/README.md`: clone the course repository and run `tests/exam.sh`.
 
-It poses nothing itself: they work in their own terminal as usual, and the
-paper reads what they left behind. `tests/docker-days-7-8/README.md` has
-the build and the wrapper script to hand out.
+The days 7 and 8 paper is ten tasks against their own containers and
+images, pass mark 7. It poses nothing itself: they work in their own
+terminal as usual and it reads what they left behind, so they run it once
+for the tasks and again for the marking. Today is the day to sit it, while
+their image still exists.
 
-Two things to say out loud before they start. It needs ports 8091 and 8093
-free, which is the Mac card's AirPlay problem wearing different numbers.
-And it mounts the Docker socket, which gives it control of their Docker;
-the image is forty lines of shell and they are welcome to read it.
+The days 1 and 2 paper is the twelve Linux tasks they were promised in week
+one. Now that Docker exists on their laptop they can finally run it.
+
+Two things to say out loud. It needs ports 8091 and 8093 free, which is the
+Mac card's AirPlay problem wearing different numbers. And it mounts the
+Docker socket, which gives it control of their Docker; the image is forty
+lines of shell and they are welcome to read it.
