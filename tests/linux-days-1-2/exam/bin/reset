@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Rebuilds the starting world. Everything you have done is thrown away.
+. /opt/exam/lib.sh
+printf 'This deletes your work and starts the lab clean. Type yes to go on: '
+read -r answer
+if [ "$answer" != "yes" ]; then
+  echo "Nothing was changed."
+  exit 0
+fi
+sudo /opt/exam/reseed.sh "$(whoami)" "$HOME"
+echo "Reset. Run tasks to start again."

@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+. /opt/exam/lib.sh
+id="$1"
+if [ -z "$id" ]; then echo "Usage: hint <task number>"; exit 2; fi
+if ! task_exists "$id"; then echo "There is no task $id."; exit 2; fi
+echo
+echo "Task $id: $(value_of "t${id}_title")"
+echo "Hint: $(value_of "t${id}_hint")"
+echo

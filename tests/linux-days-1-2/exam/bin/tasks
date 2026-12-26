@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+. /opt/exam/lib.sh
+if [ "$MODE" = "practice" ]; then
+  print_tasks hints
+else
+  print_tasks
+fi

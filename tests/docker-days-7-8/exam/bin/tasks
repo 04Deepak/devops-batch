@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+. /opt/exam/lib.sh
+echo
+echo "You are marked as: $EXAM_WHO"
+if [ "$MODE" = "practice" ]; then
+  print_tasks hints
+else
+  print_tasks
+fi
+cat <<'TXT'
+Do all of this in your own terminal, with your own docker commands, in your
+notes-app clone. This container only looks at the result. When you think you
+are done, run the same command again with "check" on the end.
+TXT
+echo

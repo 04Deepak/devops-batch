@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The project suite: the checker's own tests, then the checker over every
-# handout and session guide in days/.
+# handout and session guide in days/, and the two marked practicals.
 set -u
 cd "$(dirname "$0")/.."
 fails=0
@@ -9,7 +9,7 @@ bash tools/test-check-handout.sh || fails=$((fails + 1))
 
 echo "--- checking student-facing documents ---"
 shopt -s nullglob
-files=(days/*/*.md app/*.md)
+files=(days/*/*.md app/*.md tests/*.md tests/*/*.md)
 if [ ${#files[@]} -eq 0 ]; then
   echo "no handouts yet"
 else
@@ -65,6 +65,19 @@ if [ -f app/Dockerfile ]; then
   else
     echo "FAIL: image tests"
     tail -8 /tmp/image-test.log
+    fails=$((fails + 1))
+  fi
+fi
+
+# The practicals are marked twice each: once on an untouched machine, where
+# every task must fail, and once solved, where every task must pass.
+if [ -f tests/verify.sh ]; then
+  echo "--- practicals ---"
+  if bash tests/verify.sh > /tmp/practicals-test.log 2>&1; then
+    echo "ok: both papers fail an untouched machine and pass a solved one"
+  else
+    echo "FAIL: practicals"
+    grep -E '^(ok|FAIL)' /tmp/practicals-test.log | tail -8
     fails=$((fails + 1))
   fi
 fi

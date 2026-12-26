@@ -211,3 +211,20 @@ and kill.
 
 Point forward: tomorrow they make something that keeps running after they
 log out, and find out why it failed by reading the logs instead of guessing.
+
+---
+
+## The days 1 and 2 practical
+
+Twelve marked tasks covering both days, in a throwaway Ubuntu container,
+one per candidate. Pass mark 9. Sit it at the end of today, or at the start
+of day 3 as the recap.
+
+Build it once on the server, install the wrapper, and let them start their
+own: `tests/linux-days-1-2/README.md` has the four commands. Practice mode
+prints hints and will give the answers, so hand that mode out afterwards
+for revision, not before.
+
+One task needs network access, because installing a package is one of the
+things day 2 taught. Check the server can reach the archive before the
+room tries it fifteen times at once.

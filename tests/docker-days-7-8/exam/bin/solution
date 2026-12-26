@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+. /opt/exam/lib.sh
+if [ "$MODE" != "practice" ]; then
+  echo "Solutions are off in test mode. Add -e EXAM_MODE=practice to see them."
+  exit 2
+fi
+id="$1"
+if [ -z "$id" ]; then echo "Usage: solution <task number>"; exit 2; fi
+if ! task_exists "$id"; then echo "There is no task $id."; exit 2; fi
+echo
+echo "Task $id: $(value_of "t${id}_title")"
+echo
+value_of "t${id}_solution"
+echo
+echo

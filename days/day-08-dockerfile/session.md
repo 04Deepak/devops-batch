@@ -191,3 +191,20 @@ line in two positions, is the one to insist on.
 Point forward: tomorrow they stop typing `docker run` with six flags.
 Everything they did in Part 5 by hand becomes four lines of a file, and the
 application and its database come up together with one command.
+
+---
+
+## The days 7 and 8 practical
+
+Ten marked tasks covering both Docker days, run on the candidates' own
+laptops against their own containers and images. Pass mark 7. Sit it at the
+end of today, once their image exists.
+
+It poses nothing itself: they work in their own terminal as usual, and the
+paper reads what they left behind. `tests/docker-days-7-8/README.md` has
+the build and the wrapper script to hand out.
+
+Two things to say out loud before they start. It needs ports 8091 and 8093
+free, which is the Mac card's AirPlay problem wearing different numbers.
+And it mounts the Docker socket, which gives it control of their Docker;
+the image is forty lines of shell and they are welcome to read it.

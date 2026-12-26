@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Installed on the server as /usr/local/bin/sit-exam. A sudoers rule lets a
+# candidate start their own exam container and nothing else, so they never
+# get general docker access, which on any machine is root access.
+set -eu
+
+WHO="${SUDO_USER:-$(id -un)}"
+MODE="${1:-test}"
+
+case "$MODE" in
+  test|practice) ;;
+  *) echo "Usage: sudo sit-exam [test|practice]" >&2; exit 2 ;;
+esac
+
+docker rm -f "exam-$WHO" >/dev/null 2>&1 || true
+exec docker run --rm -it --name "exam-$WHO" \
+  -e STUDENT="$WHO" -e EXAM_MODE="$MODE" devops-linux-test

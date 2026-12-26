@@ -1,3 +1,6 @@
 .superpowers/
 .DS_Store
 manifests/secret.yaml
+
+# scratch directory the practicals' verification builds in
+.exam-verify-run/
