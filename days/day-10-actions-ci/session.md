@@ -37,10 +37,25 @@ The honest answer is that running them is a chore, and chores do not happen.
 
 ## 45 min: Concept and live demo
 
-**Do Part 1 on the projector first.** Run the tests by hand, see three pass.
-Say clearly: everything in the next three hours automates these four
+**Do Part 1 on the projector first.** Run the tests by hand, see seven pass.
+Say clearly: everything in the next three hours automates those two
 commands, and there is no magic coming. Beginners assume CI is a different
 kind of thing; it is not.
+
+Part 1's second command is long, and somebody will ask why they cannot just
+type `pip install` like the workflow does. The answer is worth the minute:
+on their laptop there is no `pip`, or there is one belonging to a Python too
+new for `psycopg[binary]==3.2.3`, and the database is not published to their
+laptop at all, because yesterday you taught that the app reaches it by
+service name on the Compose network. The runner has none of those problems,
+which is the first honest argument for CI they will hear today: the clean
+machine is the point.
+
+Do not let anyone run `docker compose run --rm app python -m pytest` and
+stop there. It fails with `No module named pytest`, and the image is right
+to: it carries neither pytest nor `test_app.py`. The lab's command mounts
+the clone and installs the one dependency; the troubleshooting section has
+both errors spelled out.
 
 Then write the workflow, explaining the words as you type them. The
 distinctions worth drawing out:
@@ -68,7 +83,7 @@ steps, and where the log lives.
 
 Pace markers:
 
-- 15 min in, tests run by hand, three passing.
+- 15 min in, tests run by hand, seven passing.
 - 35 min in, workflow pushed and a first run visible in the Actions tab.
 - 55 min in, Part 4 done: red seen, read, and fixed.
 - Remainder for the pull request and merge.

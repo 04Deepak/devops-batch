@@ -20,15 +20,7 @@ from yesterday and run the tests against it:
 
 ```bash
 docker compose up -d db
-pip install -r requirements.txt -r requirements-dev.txt
-export DATABASE_URL=postgresql://notes:$(grep POSTGRES_PASSWORD .env | cut -d= -f2)@localhost:5432/notes
-python -m pytest -v
-```
-
-If `pip` is not on your laptop, run them inside a container instead:
-
-```bash
-docker compose run --rm app python -m pytest -v
+docker compose run --rm --user root -e PYTHONDONTWRITEBYTECODE=1 -v "$PWD":/src -w /src app sh -c "pip install -q --disable-pip-version-check -r requirements-dev.txt && python -m pytest -v -p no:cacheprovider"
 ```
 
 ```
@@ -51,7 +43,33 @@ rather than that the happy path works. And
 been opening in your browser, checked by a machine that has no browser: it
 asks for the HTML and looks for the hostname in it.
 
-Those four commands are everything today automates. There is no magic
+Now go back and read that second command, because it is long and none of it
+is decoration:
+
+| Part | Why it is there |
+|---|---|
+| `--user root` | pytest has to be installed into the image's virtualenv, and the image runs as the `notes` user, who cannot write there. |
+| `-v "$PWD":/src -w /src` | the image contains `app.py` and nothing else. Your tests are in your clone, so the clone is mounted in and used as the working directory. |
+| `pip install -r requirements-dev.txt` | the shipped image does not have pytest in it, on purpose. That split is why `requirements-dev.txt` exists. |
+| `PYTHONDONTWRITEBYTECODE`, `-p no:cacheprovider` | stop a root process writing cache directories into your repository. |
+
+The thing the command does **not** have to say is where the database is.
+`docker compose run` puts the container on the same network as `db` and
+hands it the same `DATABASE_URL` your `app` service gets, so `db:5432`
+resolves. That is yesterday's work paying for itself.
+
+One side effect worth noticing: these tests write into the same database
+your app is using, so refresh the page and you will find notes written by
+the test suite. CI will use a throwaway database instead, which you will see
+in Part 2.
+
+If you would rather run the tests against a Python on your laptop, you can,
+but it costs two things that teach you nothing today: a `ports:` mapping on
+the `db` service, because day 9 deliberately never published 5432 to your
+machine, and a Python 3.12 virtualenv, because `psycopg[binary]==3.2.3` has
+no wheel for anything newer. The container is the shorter road.
+
+Those two commands are everything today automates. There is no magic
 coming.
 
 ---
@@ -124,8 +142,12 @@ Read it before you push it. The vocabulary, which is most of today:
 
 `uses` and `run` are the pair worth separating. `actions/checkout@v4` is
 somebody else's step that clones your repository, because every workflow
-needs it and nobody should write it twice. `python -m pytest -v` is just the
-command from Part 1.
+needs it and nobody should write it twice. The two `run:` steps are Part 1
+without a container around it: the runner has a Python 3.12 of its own, so
+it installs both requirements files, where the image already carried the
+first one, and then runs the same pytest. And look at the
+database the job points at: `notes_test`, created with the job and thrown
+away with it, so the tests never write into anything anybody is using.
 
 Look at the `options:` block on the service. It is day 9's healthcheck in
 another dialect: wait until `pg_isready` answers before starting the job.
@@ -308,10 +330,28 @@ Indentation. The message gives you the line number. Two spaces per level,
 never a tab, and `- name:` lines line up with each other.
 
 ```
+zsh: command not found: pip
+```
+On your own machine, in Part 1. There is no `pip` on a stock Mac, and the
+`pip3` a Mac may have belongs to a Python too new for this app's pins. Use
+Part 1's `docker compose run` command; the Python inside the image is the
+right one and is already there.
+
+```
+/venv/bin/python: No module named pytest
+```
+On your own machine, in Part 1, and it is the image telling the truth: it
+ships `requirements.txt` only, and it does not carry `test_app.py` either.
+Running `docker compose run --rm app python -m pytest` on its own finds
+neither the tool nor the tests. Part 1's full command mounts your clone and
+installs the test dependency; use all of it.
+
+```
 /opt/hostedtoolcache/Python/3.12.8/x64/bin/python: No module named pytest
 ```
-The dependency is not installed in CI. Yours is in `requirements-dev.txt`,
-so the install step must mention both files.
+The same words, but the path says `hostedtoolcache`, so this one is GitHub's
+machine, not yours. The dependency is not installed in CI. Yours is in
+`requirements-dev.txt`, so the install step must mention both files.
 
 ```
 psycopg.OperationalError: connection failed: connection to server at "127.0.0.1", port 5432 failed: Connection refused
