@@ -8,6 +8,19 @@ fails=0
 NS="${NS:-helm-suite-test}"
 KUBEDIR="$HOME/.batch-kube"
 
+# Runs curl in a throwaway Pod and prints what it said. The output is read
+# from the Pod's logs once it has finished: `kubectl run --rm -i` loses it
+# whenever curl exits before kubectl has attached.
+probe() {
+  local pod="curl-probe-$RANDOM"
+  kubectl -n "$NS" run "$pod" --restart=Never --image=curlimages/curl:latest \
+    -- -s --max-time 10 "$1" >/dev/null 2>&1
+  kubectl -n "$NS" wait --for=jsonpath='{.status.phase}'=Succeeded \
+    "pod/$pod" --timeout=60s >/dev/null 2>&1
+  kubectl -n "$NS" logs "$pod" 2>/dev/null
+  kubectl -n "$NS" delete pod "$pod" --wait=false >/dev/null 2>&1
+}
+
 helm() {
   docker run --rm --network host -v "$KUBEDIR:/kube" -v "$PWD:/w" -w /w \
     alpine/helm:3.16.3 --kubeconfig /kube/config "$@" 2>&1 \
@@ -78,9 +91,7 @@ if kubectl get nodes >/dev/null 2>&1 && [ -f "$KUBEDIR/config" ]; then
     --set postgres.password=suite-test >/dev/null
   if kubectl -n "$NS" wait --for=condition=available --timeout=180s \
       deployment/notes deployment/notes-db >/dev/null 2>&1; then
-    health=$(kubectl -n "$NS" run chart-probe-$RANDOM --rm -i --restart=Never \
-      --image=curlimages/curl:latest --quiet -- \
-      -s --max-time 10 "http://notes.$NS.svc.cluster.local/health" 2>/dev/null)
+    health=$(probe "http://notes.$NS.svc.cluster.local/health")
     if echo "$health" | grep -q '"status":"ok"'; then
       echo "ok: the installed chart serves /health"
     else

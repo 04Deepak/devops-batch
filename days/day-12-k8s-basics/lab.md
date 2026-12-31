@@ -438,7 +438,7 @@ The connection to the server localhost:8080 was refused - did you specify the ri
 ```
 `kubectl` cannot find a cluster. Docker Desktop is not running, or your
 cluster is stopped. `docker start batch-control-plane`, or
-`kind create cluster --name batch`.
+`kind create cluster --name batch --config ~/kind-config.yaml`.
 
 ```
 No resources found in default namespace.

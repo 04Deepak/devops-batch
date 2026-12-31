@@ -18,11 +18,12 @@ declare what should be true.** Everything else is vocabulary.
       everyone's whole morning.
 - [ ] Have the shared cluster ready with a namespace and kubeconfig per
       student who needs one, and know who they are before you start.
-- [ ] **The manifests were verified on a real k3s cluster, not on kind.**
-      The YAML is identical and namespaced deliberately, so it applies
-      cleanly to either; what was *not* verified is kind's own install and
-      `kind create cluster` output in `install.md`. Create a kind cluster
-      yourself once before class.
+- [ ] The manifests were verified on k3s and on **kind v0.33.0 (Kubernetes
+      v1.37) inside WSL**. Create a kind cluster yourself once before class.
+- [ ] Check every student made their cluster **with `kind-config.yaml`**.
+      Without it today works and day 13's Ingress does not.
+- [ ] Windows students work in WSL for days 12 to 15. If one says `kind` or
+      `helm` is "command not found", they installed it with `winget`.
 - [ ] Decide your answer to "why not just use Compose?" before someone asks,
       because someone will, and it is a good question.
 

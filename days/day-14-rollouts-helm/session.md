@@ -12,8 +12,10 @@ with the same four values in them is a problem, and a chart is the answer.
 ## Before the room arrives
 
 - [ ] **Helm must be installed.** Tell them at the end of day 13, or lose
-      twenty minutes. `brew install helm` or
-      `winget install -e --id Helm.Helm`. Verified against **v3.16.3**.
+      twenty minutes. `brew install helm` on a Mac;
+      on Windows the `curl` commands in the lab's Part 4, inside WSL and not
+      `winget`. Verified against **v3.16.3**, and the chart steps against
+      **v4.3.3**.
 - [ ] Have **two image tags** per student, or nobody can see a rollout.
       The simplest route is a trivial commit to `main` last night, which
       day 11's workflow turns into a second tag for free. Check at the door

@@ -14,13 +14,14 @@ Two things to get across today, and the rest is vocabulary:
 ## Before the room arrives
 
 - [ ] **An Ingress controller must be installed**, or Part 7 does nothing.
-      Verified against ingress-nginx v1.11.3 on a real cluster. On kind it
-      needs the cluster created with `extraPortMappings` and then the
-      ingress-nginx manifest applied; on the shared cluster you install it
-      once for everybody.
+      Verified against ingress-nginx v1.11.3 on k3s and on kind. On kind it
+      needs the cluster created with day 12's `kind-config.yaml`; each
+      student then installs it themselves in Part 7. On the shared cluster
+      you install it once for everybody.
 - [ ] **Know the address students must put in `/etc/hosts`**, and write it on
-      the board. This is the step most likely to strand the room, and the
-      answer differs between kind, the shared cluster and Docker Desktop.
+      the board. This is the step most likely to strand the room. On kind it
+      is always `127.0.0.1`; on the shared cluster it is that cluster's
+      address. Windows students edit two files, and the lab says which.
 - [ ] Decide whether students edit their own `/etc/hosts` at all; it needs
       administrator rights on their laptop. If that is a problem, they can
       reach the Service with `port-forward` and skip Part 7's `curl`.

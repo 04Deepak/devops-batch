@@ -16,6 +16,23 @@ running. Check before you start:
 If you have 8 GB in total and most of it is in use, say so tonight. There is
 no shame in it and the alternative is better than struggling.
 
+## Windows: do everything inside WSL
+
+On Windows, every command in days 12 to 15 is typed in your **WSL terminal**
+(Ubuntu, Kali, or whichever you installed), not in PowerShell and not in Git
+Bash. Do not use `winget` for these tools: it installs them on the Windows
+side, where your WSL terminal cannot use them properly.
+
+First let WSL use Docker. In Docker Desktop open **Settings, Resources, WSL
+integration**, switch on your distribution, and press **Apply**. Then, in the
+WSL terminal:
+
+```bash
+docker version
+```
+
+You want a `Server` section, as on day 7.
+
 ## Install kubectl
 
 **macOS**, if you have Homebrew:
@@ -24,11 +41,8 @@ no shame in it and the alternative is better than struggling.
 brew install kubectl
 ```
 
-**Windows**, in Windows Terminal:
-
-```bash
-winget install -e --id Kubernetes.kubectl
-```
+**Windows**, in your WSL terminal: Docker Desktop put `kubectl` there when
+you switched on WSL integration. There is nothing to install.
 
 Check:
 
@@ -40,6 +54,9 @@ kubectl version --client
 Client Version: v1.31.4
 ```
 
+Your number may differ. If you later see `WARNING: version difference between
+client and server`, ignore it; everything in this course still works.
+
 ## Install kind
 
 `kind` runs a Kubernetes cluster inside Docker, which you already have.
@@ -50,10 +67,11 @@ Client Version: v1.31.4
 brew install kind
 ```
 
-**Windows:**
+**Windows**, in your WSL terminal:
 
 ```bash
-winget install -e --id Kubernetes.kind
+curl -fLo /tmp/kind https://github.com/kubernetes-sigs/kind/releases/download/v0.33.0/kind-linux-amd64
+sudo install -m 755 /tmp/kind /usr/local/bin/kind
 ```
 
 Check:
@@ -70,9 +88,33 @@ kind v0.25.0 go1.22.9 darwin/arm64
 
 Docker Desktop must be running first.
 
+Your cluster needs a small settings file. It opens ports 80 and 443 from your
+laptop into the cluster, which day 13 needs, and **it cannot be added later**
+without making the cluster again. Paste this whole block:
+
 ```bash
-kind create cluster --name batch
+cat > ~/kind-config.yaml <<'EOF'
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+    labels:
+      ingress-ready: "true"
+    extraPortMappings:
+      - containerPort: 80
+        hostPort: 80
+      - containerPort: 443
+        hostPort: 443
+EOF
 ```
+
+```bash
+kind create cluster --name batch --config ~/kind-config.yaml
+```
+
+If it says `port is already allocated` or `address already in use`, something
+else on your laptop is using port 80 or 443. Stop that program, run
+`kind delete cluster --name batch`, and try again.
 
 It takes a minute or two the first time, because it downloads a node image.
 
@@ -132,6 +174,13 @@ You do not need to delete the cluster between days.
 docker stop batch-control-plane
 docker start batch-control-plane
 ```
+
+After a start, give it about a minute. The application restarts a few times
+until its database is up, and answers `503` until then.
+
+**Your notes will be gone after a stop.** The database keeps its data inside
+its own container, and stopping the cluster replaces that container. Day 13
+explains what is missing. Your manifests and Deployments are kept.
 
 To remove it completely and start again:
 

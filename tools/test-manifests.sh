@@ -8,6 +8,19 @@ NS="${NS:-batch-test}"
 IMAGE="${IMAGE:-}"
 fails=0
 
+# Runs curl in a throwaway Pod and prints what it said. The output is read
+# from the Pod's logs once it has finished: `kubectl run --rm -i` loses it
+# whenever curl exits before kubectl has attached.
+probe() {
+  local pod="curl-probe-$RANDOM"
+  kubectl -n "$NS" run "$pod" --restart=Never --image=curlimages/curl:latest \
+    -- -s --max-time 10 "$1" >/dev/null 2>&1
+  kubectl -n "$NS" wait --for=jsonpath='{.status.phase}'=Succeeded \
+    "pod/$pod" --timeout=60s >/dev/null 2>&1
+  kubectl -n "$NS" logs "$pod" 2>/dev/null
+  kubectl -n "$NS" delete pod "$pod" --wait=false >/dev/null 2>&1
+}
+
 if [ -z "$IMAGE" ]; then echo "FAIL: set IMAGE"; exit 1; fi
 if [ ! -d manifests ]; then echo "FAIL: no manifests directory"; exit 1; fi
 shopt -s nullglob
@@ -81,8 +94,7 @@ echo "--- the app answers /health through the cluster ---"
 target="http://notes.$NS.svc.cluster.local/health"
 kubectl -n "$NS" get svc notes >/dev/null 2>&1 || \
   target="http://$(kubectl -n "$NS" get pod -l app=notes -o jsonpath='{.items[0].status.podIP}'):8080/health"
-health=$(kubectl -n "$NS" run curl-probe-$RANDOM --rm -i --restart=Never \
-  --image=curlimages/curl:latest --quiet -- -s --max-time 5 "$target" 2>/dev/null)
+health=$(probe "$target")
 if echo "$health" | grep -q '"status":"ok"'; then
   echo "ok: /health returned $health"
 else

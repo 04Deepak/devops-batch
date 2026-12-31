@@ -170,10 +170,13 @@ Install Helm:
 brew install helm
 ```
 
-On Windows:
+On Windows, in your WSL terminal (not `winget`, which installs it where WSL
+cannot use it):
 
 ```bash
-winget install -e --id Helm.Helm
+curl -fLo /tmp/helm.tar.gz https://get.helm.sh/helm-v3.16.3-linux-amd64.tar.gz
+tar -xzf /tmp/helm.tar.gz -C /tmp
+sudo install -m 755 /tmp/linux-amd64/helm /usr/local/bin/helm
 ```
 
 ```bash
@@ -183,6 +186,8 @@ helm version --short
 ```
 v3.16.3+gcfd0749
 ```
+
+On a Mac you may see version 4. The chart steps today work on both.
 
 ---
 

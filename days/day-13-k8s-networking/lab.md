@@ -309,6 +309,8 @@ that tells you the truth:
 kubectl -n batch-student01 get endpoints
 ```
 
+A line saying `v1 Endpoints is deprecated` is only a warning. Ignore it.
+
 ```
 NAME    ENDPOINTS         AGE
 db      10.42.0.21:5432   36s
@@ -358,6 +360,22 @@ Until now you have used `port-forward`, which only works while your terminal
 is open. An **Ingress** is the real answer: one entry point into the cluster,
 routing by hostname.
 
+An Ingress needs a **controller**, which is a program in the cluster that
+actually does the routing. **On your own kind cluster, install it now.** On
+the shared cluster your instructor already has, so skip this.
+
+```bash
+kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/controller-v1.11.3/deploy/static/provider/kind/deploy.yaml
+kubectl -n ingress-nginx rollout status deployment/ingress-nginx-controller --timeout=180s
+```
+
+```
+deployment "ingress-nginx-controller" successfully rolled out
+```
+
+Wait for that line before you go on. If it times out, see the error section
+at the end of this handout.
+
 ```bash
 nano manifests/ingress.yaml
 ```
@@ -392,13 +410,13 @@ kubectl -n batch-student01 get ingress
 ```
 
 ```
-NAME    CLASS   HOSTS                   ADDRESS       PORTS   AGE
-notes   nginx   student01.notes.local   192.168.5.1   80      24s
+NAME    CLASS   HOSTS                   ADDRESS     PORTS   AGE
+notes   nginx   student01.notes.local   localhost   80      24s
 ```
 
-An Ingress needs a **controller**, which is a program in the cluster that
-actually does the routing. Your instructor will tell you the address and
-whether yours is already installed.
+`ADDRESS` can take half a minute to appear. On kind it says `localhost`,
+meaning your own laptop, whose address is `127.0.0.1`. On the shared cluster
+it is a different address; use that one instead below.
 
 That hostname is not real, so your computer cannot look it up. Tell it the
 answer, using day 4's file:
@@ -407,10 +425,19 @@ answer, using day 4's file:
 sudo nano /etc/hosts
 ```
 
-Add one line, with the address from the `ADDRESS` column:
+Add one line. It must start with a number, not the word `localhost`:
 
 ```
-192.168.5.1   student01.notes.local
+127.0.0.1   student01.notes.local
+```
+
+**On Windows, do it twice.** The file above is for your WSL terminal. Your
+browser is a Windows program and reads a different file, and WSL rebuilds its
+own copy from the Windows one when it restarts. Run this in the WSL terminal,
+say yes to the administrator prompt, add the same line in Notepad, and save:
+
+```bash
+powershell.exe -Command "Start-Process notepad 'C:\Windows\System32\drivers\etc\hosts' -Verb RunAs"
 ```
 
 ```bash
@@ -425,6 +452,12 @@ Then open that address in your browser:
 
 ```bash
 open http://student01.notes.local
+```
+
+`open` is a Mac command. In WSL use:
+
+```bash
+explorer.exe http://student01.notes.local
 ```
 
 No port number. This is the first time all fortnight that your application
@@ -519,7 +552,8 @@ one right answer, and this is a real argument people have.
 
 ## Catch-up block
 
-Missed today? This leaves you where day 14 starts.
+Missed today? This leaves you where day 14 starts. On your own kind cluster,
+install the Ingress controller from Part 7 first.
 
 ```bash
 cd ~/notes-app
@@ -623,9 +657,31 @@ typed the hostname differently in the two places.
 ```
 curl: (7) Failed to connect to student01.notes.local port 80
 ```
-The name resolves, so `/etc/hosts` is right. Either the Ingress controller is
-not installed, or the address in `/etc/hosts` is not the one in the
-`ADDRESS` column. Ask the instructor which address to use.
+The name resolves, but nothing answers there. Either the Ingress controller
+is not installed, or the address in `/etc/hosts` is wrong: it is `127.0.0.1`
+on kind, and the `ADDRESS` column on the shared cluster.
+
+```
+ingress-nginx-controller-746c8469d8-wcr5w   0/1     Pending     0          41s
+```
+Your cluster was made without `kind-config.yaml`, so the controller has
+nowhere to run. Make the cluster again. This deletes everything in it, which
+is fine because your files are the truth:
+
+```bash
+kind delete cluster --name batch
+kind create cluster --name batch --config ~/kind-config.yaml
+```
+
+If you have no `~/kind-config.yaml`, copy it from day 12's `install.md`. Then
+install the controller again from Part 7, and run the last four commands of
+the reset block above.
+
+```
+503 Service Temporarily Unavailable
+```
+The controller works but no application Pod is ready yet. Normal for about a
+minute after starting your cluster. If it lasts, run `get endpoints`.
 
 ```
 404 Not Found
